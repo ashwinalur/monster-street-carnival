@@ -119,7 +119,13 @@ button{font:600 17px/1.2 Fredoka,'Chalkboard SE',sans-serif;color:inherit;border
 </header>
 <main id="view"></main>
 <div id="over" hidden></div>
-<script>window.PHONE=1;if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.storage?.persist?.()</script>
+<script>window.PHONE=1;
+/* Updates: look for a new version on every open and whenever the app comes back to the front. Reload only from the welcome screen or midway, never mid-game. */
+if("serviceWorker" in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;let fresh=false;
+  const swap=()=>{const o=document.querySelector("#over");if(fresh&&(document.querySelector("#start")||/^(#midway)?$/.test(location.hash)&&o&&o.hidden)){fresh=false;location.reload()}};
+  sw.addEventListener("controllerchange",()=>{if(had){fresh=true;swap()}});addEventListener("hashchange",()=>setTimeout(swap,50));
+  sw.register("sw.js").then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})}
+navigator.storage?.persist?.()</script>
 <script>
 {
 "use strict";
