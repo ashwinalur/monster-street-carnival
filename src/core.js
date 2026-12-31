@@ -66,6 +66,10 @@ try{speechSynthesis.getVoices()}catch(e){}
 function say(s){try{speechSynthesis.cancel();if(!S.voice||!s)return;const vs=speechSynthesis.getVoices(),own=vs.filter(v=>v.localService&&/^en/i.test(v.lang));if(vs.length&&!own.length)return; // only voices on this device, so names are never sent away
   const u=new SpeechSynthesisUtterance(s);if(own.length)u.voice=own.find(v=>v.default)||own.find(v=>/US/.test(v.lang))||own[0];u.lang='en-US';u.rate=.95;u.pitch=1.200;u.volume=S.vol/10;speechSynthesis.speak(u)}catch(e){}}
 
+/* The visible area in game units. Games are laid out in 600x640; anything outside that is extra scenery that fills the screen. */
+let vL=0,vT=0,vR=W,vB=H,vTop=0; // vTop: just below the buttons and score
+const fill=f=>{c.fillStyle=f;c.fillRect(vL,vT,vR-vL,vB-vT)}, ground=(y,f,h=vB-y)=>{c.fillStyle=f;c.fillRect(vL,y,vR-vL,h)},
+  down=(x1,y1,x2,y2)=>[x1+(x2-x1)*(vB-y1)/(y2-y1),vB]; // carry a slanted edge on to the bottom of the screen
 /* ---------- drawing kit: every picture uses the current context "c" ---------- */
 let c;
 const COL=['#ff5f6d','#ffb52e','#35c46a','#2f9df4','#a45cf0','#ff7ac0'];
@@ -115,7 +119,7 @@ function chest(x,y,s,open=0,col='#c9702b'){c.save();c.translate(x,y);c.scale(s,s
 function capsule(x,y,r,col,open=0){c.save();c.translate(x,y);c.beginPath();c.arc(0,open*30,r,0,Math.PI);fs('#fff');c.beginPath();c.arc(0,-open*60,r,Math.PI,0);fs(col);if(!open)box(-r,-3,r*2,7,3,'#33164d30');oval(-r*.4,-r*.45-open*60,r*.14,r*.22,'#ffffffb0');c.restore()}
 function corndog(x,y,z){c.save();c.translate(x,y);c.rotate(.5);c.scale(z/100,z/100);box(-5,20,10,44,5,'#e8c58d');box(-20,-56,40,84,20,'#c8762a');box(-13,-48,9,62,5,'#e29a4b');c.beginPath();c.moveTo(-9,-40);for(let i=0;i<6;i++)c.lineTo(i%2?-9:10,-28+i*9);fs(null,'#ffd83d',6);c.restore()}
 const food=(e,x,y,z)=>e==='corndog'?corndog(x,y,z):emo(e,x,y,z);
-function backdrop(a,b='#fff'){for(let i=0;i<8;i++){c.fillStyle=i%2?b:a;c.fillRect(i*75,0,76,H)}c.fillStyle=S.night?'#1b1150a8':'#fff3d666';c.fillRect(0,0,W,H);
-  for(let i=0;i<8;i++){c.fillStyle=i%2?'#fff':a;c.beginPath();c.moveTo(i*75,0);c.lineTo(i*75+75,0);c.lineTo(i*75+75,48);c.arc(i*75+37.500,48,37.500,0,Math.PI);c.fill()}bulbs(16)}
-function bulbs(y){for(let i=0;i<15;i++)circ(20+i*40,y,6,(i+(performance.now()/400|0))%2?'#ffe27a':'#ff9f1c')}
-function sky(h=H){c.fillStyle=S.night?grad(0,h,'#150c42','#4b2a8f'):grad(0,h,'#46bdf0','#c9f1ff');c.fillRect(0,0,W,H);if(S.night)for(let i=0;i<40;i++)circ(i*137%W,i*71%(h*.8),1+i%3*.7,'#fff');else for(const[x,y]of[[110,90],[430,140]]){circ(x,y,26,'#fff');circ(x+30,y-12,32,'#fff');circ(x+62,y,24,'#fff')}}
+function backdrop(a,b='#fff'){const i0=Math.floor(vL/75),i1=Math.ceil(vR/75);for(let i=i0;i<i1;i++){c.fillStyle=i%2?b:a;c.fillRect(i*75,vT,76,vB-vT)}fill(S.night?'#1b1150a8':'#fff3d666');
+  for(let i=i0;i<i1;i++){c.fillStyle=i%2?'#fff':a;c.beginPath();c.moveTo(i*75,vT);c.lineTo(i*75+75,vT);c.lineTo(i*75+75,48);c.arc(i*75+37.500,48,37.500,0,Math.PI);c.fill()}bulbs(16)}
+function bulbs(y){for(let i=Math.floor(vL/40);i<vR/40;i++)circ(20+i*40,y,6,(Math.abs(i)+(performance.now()/400|0))%2?'#ffe27a':'#ff9f1c')}
+function sky(h=H){fill(S.night?grad(vT,h,'#150c42','#4b2a8f'):grad(vT,h,'#46bdf0','#c9f1ff'));if(S.night)for(let i=0;i<70;i++)circ(vL+i*137%(vR-vL),vT+i*71%((h-vT)*.8),1+i%3*.7,'#fff');else for(const[x,y]of[[110,90],[430,140]]){circ(x,y,26,'#fff');circ(x+30,y-12,32,'#fff');circ(x+62,y,24,'#fff')}}

@@ -8,12 +8,16 @@ const shut=()=>{over.hidden=true;over.innerHTML=''};
 const go=id=>{shut();if(location.hash.slice(1)===id)show(id);else location.hash=id};
 const again=()=>`<div class="row"><button class="btn" data-again>Play again</button><button class="btn alt" data-go="midway">Midway</button></div>`;
 function broke(n){snd.miss();const q=`${n} ticket${n>1?'s':''}`;say(`You need ${q}. Let's win some!`);pop(`<h2>You need ${q}</h2><p>Every game is free and always pays tickets.</p><div class="row"><button class="btn" data-go="${pick(['whack-a-monster','duck-pond','spin-wheel','ring-toss'])}">Win some!</button><button class="btn alt" data-shut>Back</button></div>`)}
-function stop(){if(cur){cancelAnimationFrame(cur.raf);clearTimeout(cur.to);cur=null}shut()}
+function stop(){if(cur){cancelAnimationFrame(cur.raf);clearTimeout(cur.to);cur=null}document.body.classList.remove('playing');shut()}
 function getToy(t){const dup=!!S.toys[t.id];S.toys[t.id]=(S.toys[t.id]||0)+1;S.dry=dup?S.dry+1:0;save();if(dup)tickets(1);say(`${t.n}! ${RAR[t.r]}!`);
   return`<div class="emo">${t.e}</div><h2>${t.n}</h2><span class="rar r${t.r}">${STAR[t.r]} ${RAR[t.r]}</span><p>${dup?'You have this one, so you get 1 ticket back.':'New! It is in your collection book.'}</p>`}
 function play(id,opt){
-  const def=G[id];stop();view.innerHTML=`<div id="play" style="--bgz:var(--${zoneOf(id)})"><div id="stage"><div id="hud"></div><canvas aria-label="${def.n}. ${def.tip||''}"></canvas><div id="pad"></div></div></div>`;
-  const cv=view.querySelector('canvas'),k=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),R=Math.max(1,Math.min(2,dpr));cv.width=W*R;cv.height=H*R;
+  const def=G[id];stop();view.innerHTML=`<div id="play" style="--bgz:var(--${zoneOf(id)})"><div id="stage"><canvas aria-label="${def.n}. ${def.tip||''}"></canvas><div id="hud"></div><div id="pad"></div></div></div>`;
+  document.body.classList.add('playing');const cv=view.querySelector('canvas'),k=cv.getContext('2d'),R=clamp(devicePixelRatio||1,1,2);
+  let sc=1,ox=0,oy=0,cw=0,ch=0; // the picture covers the whole screen; the 600x640 game sits between the top buttons and the bottom ones
+  const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(w!==cw||h!==ch){cw=w;ch=h;cv.width=Math.round(w*R);cv.height=Math.round(h*R)}
+    const top=$('#hud').offsetTop+($('#hud').childNodes.length?$('#hud').offsetHeight+8:0),bot=$('#pad').childNodes.length?ch-$('#pad').offsetTop+8:0;
+    sc=Math.max(.2,Math.min(w/W,(h-top-bot)/H));ox=(w-W*sc)/2;oy=top+(h-top-bot-H*sc)/2;vL=-ox/sc;vT=-oy/sc;vR=(w-ox)/sc;vB=(h-oy)/sc;vTop=(top-oy)/sc};fit();
   const g=cur={id,opt,t:0,T:0,score:0,left:def.turns||0,over:false,P:[],raf:0,
     burst(x,y,n=20,col){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(80,380);g.P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,l:rnd(.5,1),c:col||pick(COL),r:rnd(4,9)})}},
     pop(s,x,y,z=54){g.P.push({s,x:clamp(x,70,530),y,vx:0,vy:-70,l:1.100,z})},
@@ -24,15 +28,15 @@ function play(id,opt){
     prize(t){g.to=setTimeout(()=>{if(cur!==g)return;snd[t.r>1?'grand':'win']();pop(getToy(t)+again())},700)},
     close(h,p){g.to=setTimeout(()=>{if(cur===g){say(h);pop(`<h2>${h}</h2><p>${p}</p>${again()}`)}},400)},
     charge(n){if(S.t<n){broke(n);return false}tickets(-n);snd.coin();return true}};
-  const m=def.make(g,opt||{});if(m.pad){$('#play').classList.add('padded');$('#pad').innerHTML=m.pad;m.bind?.()}g.m=m;
+  const m=def.make(g,opt||{});if(m.pad){$('#pad').innerHTML=m.pad;m.bind?.()}g.m=m;
   const hud=$('#hud');let hk='',last=performance.now();
-  const at=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*H]};let held=false;
+  const at=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left-ox)/sc,(e.clientY-b.top-oy)/sc]};let held=false;
   cv.onpointerdown=e=>{e.preventDefault();audio();held=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!g.over&&over.hidden)m.down?.(...at(e))};
   cv.onpointermove=e=>{if(held&&!g.over)m.move?.(...at(e))};cv.onpointerup=cv.onpointercancel=()=>{held=false;m.up?.()};
   const frame=now=>{if(cur!==g)return;const d=Math.min(.04,(now-last)/1000);last=now;
     if(!over.hidden&&!g.over){g.raf=requestAnimationFrame(frame);return}
     g.T+=d;if(!g.over){g.t+=d;m.step(d);if(def.time&&g.t>=def.time)g.done()}
-    c=k;k.setTransform(R,0,0,R,0,0);k.save();m.draw();k.restore();
+    c=k;fit();k.setTransform(R*sc,0,0,R*sc,ox*R,oy*R);k.save();m.draw();k.restore();
     for(const p of g.P){p.l-=d;p.x+=p.vx*d;p.y+=p.vy*d;if(!p.s)p.vy+=700*d;k.globalAlpha=clamp(p.l*2,0,1);p.s?txt(p.s,p.x,p.y,p.z,'#fff','#33164d'):circ(p.x,p.y,p.r,p.c)}k.globalAlpha=1;g.P=g.P.filter(p=>p.l>0);
     const tl=def.time?Math.ceil(clamp(1-g.t/def.time,0,1)*100):0,nk=g.left+'|'+tl+'|'+g.score;
     if(nk!==hk){hk=nk;hud.innerHTML=(def.turns?Array.from({length:def.turns},(_,i)=>`<i class="${i<g.left?'':'off'}"></i>`).join(''):def.time?`<div id="time"><div style="width:${tl}%"></div></div>`:'')+(def.turns||def.time?(id==='claw-machine'?'':`<span class="sc">★ ${g.score}</span>`):'')}
@@ -144,20 +148,22 @@ function grown(){pop(`<h2>Grown-ups corner</h2>
  <div class="set"><label for="calm">Calm mode (gentler rides)</label><select id="calm"><option value="">Off</option><option value="1" ${S.calm?'selected':''}>On</option></select></div>
  <div class="set"><label for="lim">Play time today</label><select id="lim">${[0,10,20,30,45].map(v=>`<option value="${v}" ${v===S.limit?'selected':''}>${v?v+' minutes':'No limit'}</option>`).join('')}</select></div>
  <details class="odds"><summary>Toy chances</summary><table><tr><th></th>${RAR.map(r=>`<th>${r}</th>`).join('')}</tr>${[['Capsule','capsule'],['Chest','chest'],['Small claw','claw0'],['Big claw','claw1'],['Mega claw','claw2']].map(([n,k])=>`<tr><td>${n}</td>${ODDS[k].map(v=>`<td>${v}%</td>`).join('')}</tr>`).join('')}</table><p>Repeats give a ticket back. After two repeats in a row, the next surprise is always new. There is nothing to buy with real money.</p></details>
- ${window.PHONE&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone?`<details class="odds" open><summary>Put it on the home screen</summary><p><b>iPhone or iPad:</b> open this page in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen or Install.</p><p>Do this before the kids start, because the home-screen copy may keep its own tickets and toys.</p></details>`:''}
+ ${window.PHONE&&!matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches&&!navigator.standalone?`<details class="odds" open><summary>Put it on the home screen</summary><p><b>iPhone or iPad:</b> open this page in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen or Install.</p><p>Do this before the kids start, because the home-screen copy may keep its own tickets and toys.</p></details>`:''}
  <div class="row" style="margin-top:12px"><button class="btn" data-shut>Done</button><button class="btn alt" id="wipeall">Start over</button></div>`,()=>{
   $('#vol').onchange=e=>{S.vol=+e.target.value;vols();save();snd.hit()};$('#sfx').onchange=e=>{S.sfx=!!e.target.value;vols();save()};$('#calm').onchange=e=>{S.calm=!!e.target.value;save()};$('#lim').onchange=e=>{S.limit=+e.target.value;S.sec=playSec=0;save()};
   $('#wipeall').onclick=()=>pop('<h2>Erase everything?</h2><p>All tickets, toys, monsters, photos and the drawing will be gone.</p><div class="row"><button class="btn" data-shut>Keep it</button><button class="btn red" id="er">Erase</button></div>',()=>$('#er').onclick=()=>{Object.assign(S,{t:15,toys:{},own:{},photos:[],mons:[],mi:0,dry:0});try{localStorage.removeItem(KEY+'-art')}catch(e){}tickets(0);go('midway')})})}
 function curfew(){if(!S.limit||playSec<S.limit*60||closing)return false;closing=true;const f=()=>{stop();if(S.music)music(false);say('The carnival is closing for today. Great playing! See you next time!');pop('<div class="emo">🌙</div><h2>The carnival is closed</h2><p>Great playing! Your tickets and toys are safe.</p><div class="row"><button class="btn alt" id="more">Grown-up: open again</button></div>',()=>$('#more').onclick=()=>gate(()=>{closing=false;S.sec=playSec=0;save();shut();go('midway')}))};if(over.hidden)f();else setTimeout(f,3500);return true}
 setInterval(()=>{if(!document.hidden&&!closing){if(S.day!==today()){S.day=today();playSec=0}S.sec=++playSec;if(playSec%5===0)save();if(cur?.over!==false&&over.hidden)curfew()}},1000);
 
+/* Hide the browser's own bars where that is allowed (Android, iPad, computers). iPhones only do it from the home-screen icon. */
+function full(){const e=document.documentElement;if(document.fullscreenElement||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone)return;try{(e.requestFullscreen?e.requestFullscreen({navigationUI:'hide'}):e.webkitRequestFullscreen?.())?.catch?.(()=>{})}catch(_){}}
 /* ---------- navigation ---------- */
 function show(id){if(closing)return;V.key=null;if(!V[id]&&!G[id])id='midway';if(TOOL[id]&&!S.own[id]){const[n,p]=TOOL[id];if(!view.firstChild)V.midway();return buy(id,p,()=>show(id))}
   const home=id==='midway';$('#home').hidden=home;$('#title').textContent=home?'Pick a booth!':(G[id]||SCREEN[id]).n;scrollTo(0,0);V[id]?V[id]():play(id);if(home)say('')}
 addEventListener('hashchange',()=>show(location.hash.slice(1)||'midway'));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!over.hidden&&over.querySelector('[data-shut]'))return shut();if(over.hidden)V.key?.(e)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();const d=b.dataset;
-  if(d.go){snd.tap();if(TOOL[d.go]&&!S.own[d.go])return buy(d.go,TOOL[d.go][1],()=>go(d.go));go(d.go)}else if('shut'in d){snd.tap();shut()}else if('again'in d){const{id,opt}=cur;shut();opt?claws(opt.tier):play(id)}else if(d.say){snd.tap();say(d.say)}});
+  if(d.go){if(matchMedia('(pointer:coarse)').matches)full();snd.tap();if(TOOL[d.go]&&!S.own[d.go])return buy(d.go,TOOL[d.go][1],()=>go(d.go));go(d.go)}else if('shut'in d){snd.tap();shut()}else if('again'in d){const{id,opt}=cur;shut();opt?claws(opt.tier):play(id)}else if(d.say){snd.tap();say(d.say)}});
 $('#home').onclick=()=>{snd.tap();go('midway')};
 $('#music').onclick=()=>{unlock.call();music(!(S.music&&wasOn))};let wasOn=false;$('#music').addEventListener('click',()=>{wasOn=!!mt},{capture:true});
 $('#voice').onclick=()=>{S.voice=!S.voice;save();$('#voice').setAttribute('aria-pressed',S.voice);say('Hello!')};
@@ -167,6 +173,6 @@ $('#grown').onclick=()=>gate(grown);
 function boot(d){if(d&&d.s){let ls=null;try{ls=localStorage.getItem(KEY)}catch(e){}if(!ls)Object.assign(S,d.s)}
   $('#n').textContent=S.t;$('#voice').setAttribute('aria-pressed',S.voice);$('#music').setAttribute('aria-pressed',S.music);night();show(location.hash.slice(1)||'midway');
   if(over.hidden&&!closing){pop(`<canvas id="hi" style="width:min(260px,100%)" aria-hidden="true"></canvas><h2>Ready to play?</h2><p class="credit">Developed by<b>${esc(CREDIT)}</b><small>with help from AI</small></p><div class="row"><button class="btn red" id="start" style="font-size:28px;padding:18px 44px">Let’s go!</button></div>`,()=>{mini($('#hi'),300,190,()=>{monster(62,184,38,COL[0],{eyes:1,wave:1});monster(240,184,38,COL[1],{eyes:3,wave:2});mine(150,186,62,COL[4],{wave:1})});
-    $('#start').onclick=()=>{shut();snd.win();const id=location.hash.slice(1);say(G[id]?G[id].tip:'Welcome to the carnival! Pick a booth!')}})}
+    $('#start').onclick=()=>{full();shut();snd.win();const id=location.hash.slice(1);say(G[id]?G[id].tip:'Welcome to the carnival! Pick a booth!')}})}
   document.fonts?.ready.then(()=>{if(view.querySelector('#hero'))icons()})}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:S}));hot?.ready?hot.ready(boot):boot(hot?.data);
