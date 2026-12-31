@@ -14,7 +14,7 @@ open('carnival-arcade.html','w').write(f'''<!DOCTYPE html>
 </head>
 <body>
 <header id="bar">
-{i('home','Back to the midway','<path d="M3 11.500L12 4l9 7.500M6 10v10h12V10"/>','hidden')}
+{i('home','Home','<path d="M3 11.500L12 4l9 7.500M6 10v10h12V10"/>','hidden')}
 <h2 id="title">Pick a booth!</h2>
 <div id="tix" aria-label="Golden tickets"><svg viewBox="0 0 26 20" aria-hidden="true"><path d="M1 2h24v5a3 3 0 0 0 0 6v5H1v-5a3 3 0 0 0 0-6z" fill="#e5322d"/></svg><span id="n">15</span></div>
 {i('music','Music','<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>','aria-pressed="false"')}

@@ -6,7 +6,7 @@ const view=$('#view'),over=$('#over');
 function pop(html,after){over.innerHTML=`<div class="pop" role="dialog" aria-modal="true">${html}</div>`;over.hidden=false;after?.();over.querySelector('button')?.focus({preventScroll:true})}
 const shut=()=>{over.hidden=true;over.innerHTML=''};
 const go=id=>{shut();if(location.hash.slice(1)===id)show(id);else location.hash=id};
-const again=()=>`<div class="row"><button class="btn" data-again>Play again</button><button class="btn alt" data-go="midway">Midway</button></div>`;
+const again=()=>`<div class="row"><button class="btn" data-again>Play again</button><button class="btn alt" data-go="midway">Home</button></div>`;
 function broke(n){snd.miss();const q=`${n} ticket${n>1?'s':''}`;say(`You need ${q}. Let's win some!`);pop(`<h2>You need ${q}</h2><p>Every game is free and always pays tickets.</p><div class="row"><button class="btn" data-go="${pick(['whack-a-monster','duck-pond','spin-wheel','ring-toss'])}">Win some!</button><button class="btn alt" data-shut>Back</button></div>`)}
 function stop(){if(cur){cancelAnimationFrame(cur.raf);clearTimeout(cur.to);cur=null}document.body.classList.remove('playing');shut()}
 function getToy(t){const dup=!!S.toys[t.id];S.toys[t.id]=(S.toys[t.id]||0)+1;S.dry=dup?S.dry+1:0;save();if(dup)tickets(1);say(`${t.n}! ${RAR[t.r]}!`);

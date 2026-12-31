@@ -108,7 +108,7 @@ body.playing{overflow:hidden}.playing #bar{position:fixed;left:0;right:0;backgro
 </head>
 <body>
 <header id="bar">
-<button class="ic" id="home" aria-label="Back to the midway" hidden><svg viewBox="0 0 24 24"><path d="M3 11.500L12 4l9 7.500M6 10v10h12V10"/></svg></button>
+<button class="ic" id="home" aria-label="Home" hidden><svg viewBox="0 0 24 24"><path d="M3 11.500L12 4l9 7.500M6 10v10h12V10"/></svg></button>
 <h2 id="title">Pick a booth!</h2>
 <div id="tix" aria-label="Golden tickets"><svg viewBox="0 0 26 20" aria-hidden="true"><path d="M1 2h24v5a3 3 0 0 0 0 6v5H1v-5a3 3 0 0 0 0-6z" fill="#e5322d"/></svg><span id="n">15</span></div>
 <button class="ic" id="music" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
@@ -401,7 +401,7 @@ const view=$('#view'),over=$('#over');
 function pop(html,after){over.innerHTML=`<div class="pop" role="dialog" aria-modal="true">${html}</div>`;over.hidden=false;after?.();over.querySelector('button')?.focus({preventScroll:true})}
 const shut=()=>{over.hidden=true;over.innerHTML=''};
 const go=id=>{shut();if(location.hash.slice(1)===id)show(id);else location.hash=id};
-const again=()=>`<div class="row"><button class="btn" data-again>Play again</button><button class="btn alt" data-go="midway">Midway</button></div>`;
+const again=()=>`<div class="row"><button class="btn" data-again>Play again</button><button class="btn alt" data-go="midway">Home</button></div>`;
 function broke(n){snd.miss();const q=`${n} ticket${n>1?'s':''}`;say(`You need ${q}. Let's win some!`);pop(`<h2>You need ${q}</h2><p>Every game is free and always pays tickets.</p><div class="row"><button class="btn" data-go="${pick(['whack-a-monster','duck-pond','spin-wheel','ring-toss'])}">Win some!</button><button class="btn alt" data-shut>Back</button></div>`)}
 function stop(){if(cur){cancelAnimationFrame(cur.raf);clearTimeout(cur.to);cur=null}document.body.classList.remove('playing');shut()}
 function getToy(t){const dup=!!S.toys[t.id];S.toys[t.id]=(S.toys[t.id]||0)+1;S.dry=dup?S.dry+1:0;save();if(dup)tickets(1);say(`${t.n}! ${RAR[t.r]}!`);
