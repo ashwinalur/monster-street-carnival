@@ -7,7 +7,7 @@ open('carnival-arcade.html','w').write(f'''<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monster Street Carnival</title>
-<meta name="claude:search" content="A kids' carnival arcade game for ages 4 and up. Tap illustrated booths to play ring toss, bop-a-monster, roll-a-ball, claw machine, a first-person roller coaster and more, win golden tickets, collect toys in a sticker-style book, eat food, design monsters, and unlock a calculator, drawing board and photo booth. Bright striped tents, friendly monsters, day and night modes.">
+<meta name="claude:search" content="A kids' carnival arcade game for ages 4 and up. Tap illustrated booths to play ring toss, bop the baddies, roll-a-ball, claw machine, a first-person roller coaster and more, win golden tickets, collect toys in a sticker-style book, eat food, design monsters, and unlock a calculator, drawing board and photo booth. Bright striped tents, friendly monsters, day and night modes.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lilita+One&display=swap">
 <style>
 {css}</style>

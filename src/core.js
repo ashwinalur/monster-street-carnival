@@ -110,6 +110,19 @@ const newMon=()=>({...Object.fromEntries(Object.entries(PARTS).map(([k,v])=>[k,p
 const mon=(M,x,y,s,o)=>monster(x,y,s,M.col,{...o,m:M});
 /* the player's chosen monster, or the usual one when none is made yet */
 const mine=(x,y,s,col,o)=>S.mons[S.mi]?mon(S.mons[S.mi],x,y,s,o):monster(x,y,s,col,o);
+function baddie(x,y,s,hat,o={}){ // a cartoon ticket thief: same size and footing as monster()
+  c.save();c.translate(x,y);c.scale(s/50,s/50*(o.sq||1));
+  if(o.wave!=null)for(const k of[-1,1]){c.beginPath();c.moveTo(k*34,-34);c.quadraticCurveTo(k*62,-42,k*64,-72+Math.sin(o.wave+k)*10);fs(null,'#33164d',16);c.setLineDash([5,9]);c.lineCap='butt';c.strokeStyle='#fff';c.lineWidth=16;c.lineCap='butt';c.stroke();c.setLineDash([]);circ(k*64,-78+Math.sin(o.wave+k)*10,10,'#ffdf4d')}
+  const shirt=()=>{c.beginPath();c.moveTo(-46,0);c.bezierCurveTo(-48,-34,-34,-50,0,-50);c.bezierCurveTo(34,-50,48,-34,46,0);c.closePath()};
+  shirt();fs('#fff');c.save();shirt();c.clip();for(let i=0;i<4;i++)c.fillStyle='#33164d',c.fillRect(-60,-44+i*14,120,7);oval(-52,-20,22,50,'#0000001f');c.restore();
+  oval(0,-72,38,35,'#ffdf4d');oval(-26,-60,9,6,'#ff9f1c60');oval(26,-60,9,6,'#ff9f1c60');
+  c.beginPath();c.moveTo(-39,-82);c.quadraticCurveTo(0,-94,39,-82);c.quadraticCurveTo(44,-66,20,-64);c.quadraticCurveTo(4,-64,0,-72);c.quadraticCurveTo(-4,-64,-20,-64);c.quadraticCurveTo(-44,-66,-39,-82);fs('#33164d');
+  for(const k of[-17,17])if(o.shut){line(k-6,-83,k+6,-71,'#fff',4);line(k+6,-83,k-6,-71,'#fff',4)}else{oval(k,-77,10,9,'#fff');circ(k+3,-76,4.500,'#33164d')}
+  if(o.open)oval(0,-51,8,8,'#5a1034');else{c.beginPath();c.moveTo(-14,-53);c.quadraticCurveTo(4,-42,17,-58);fs(null,'#5a1034',4)}
+  c.beginPath();c.moveTo(-35,-90);c.bezierCurveTo(-32,-126,32,-126,35,-90);c.closePath();fs(hat);box(-39,-97,78,14,7,'#0003');box(-39,-97,78,14,7,hat);box(-39,-97,78,14,7,'#ffffff40');circ(0,-119,8,'#fff');
+  if(o.loot){c.save();c.translate(44,-24);c.rotate(-.35);box(-20,-13,40,26,4,o.loot);star(0,0,8,'#fff');c.restore()}
+  if(o.shut)for(let i=0;i<3;i++){const a=performance.now()/200+i*TAU/3;star(Math.cos(a)*40,-122+Math.sin(a)*10,9,'#ffc928')}
+  c.restore()}
 function duck(x,y,s,col='#ffd22e',flip=1){c.save();c.translate(x,y);c.scale(s*flip,s);oval(0,0,42,28,col);poly([[-36,-6],[-58,-24],[-24,-18]],col);oval(-4,4,22,13,'#0000001c');circ(26,-32,21,col);poly([[42,-36],[64,-28],[42,-22]],'#ff8a1e');circ(31,-37,4.5,'#33164d');c.restore()}
 function balloon(x,y,r,col){line(x,y+r,x+4,y+r*2.100,'#fff',2);oval(x,y,r*.86,r,col);poly([[x-7,y+r+7],[x,y+r-3],[x+7,y+r+7]],col);oval(x-r*.32,y-r*.4,r*.16,r*.28,'#ffffffa0')}
 function dino(x,y,s,leg=0){c.save();c.translate(x,y);c.scale(s,s);const g='#2fae57';poly([[-30,-34],[-84,-52],[-26,-8]],g);for(const[k,q]of[[-14,leg],[16,-leg]])box(k-9+q*8,-14,18,16,6,'#1f8a41');box(-36,-62,72,54,26,g);box(4,-112,62,46,18,g);box(4,-96,26,50,8,g);oval(4,-30,20,20,'#c9f2a8');for(const k of[0,1,2])poly([[-34+k*15,-52-k*5],[-24+k*15,-76-k*6],[-14+k*15,-56-k*5]],'#ffb52e');circ(44,-98,7,'#fff');circ(46,-98,3.500,'#33164d');line(48,-78,64,-80,'#1f6a35',3);line(28,-46,42,-42,'#1f8a41',8);c.restore()}
