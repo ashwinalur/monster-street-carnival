@@ -90,3 +90,4 @@ button{font:600 17px/1.2 Fredoka,'Chalkboard SE',sans-serif;color:inherit;border
 .sw .pal,.opts .pal{width:60px;height:60px;border-radius:18px;padding:0;border:4px solid #fff;background:#e4f4ff;overflow:hidden;flex:none}.sw .lg,.opts .lg{width:84px;height:84px}
 .pal canvas{display:block;width:100%;height:100%}.opts .pal[aria-pressed=true]{box-shadow:0 0 0 5px #33164d}.night .opts .pal[aria-pressed=true]{box-shadow:0 0 0 5px var(--gold)}
 @media(max-width:600px){#mk{grid-template-columns:minmax(0,1fr);gap:14px}#big{width:min(100%,280px);margin:auto}.sw .pal,.opts .pal{width:52px;height:52px}#tabs{gap:6px}#tabs .pal{width:44px;height:44px;border-width:3px;border-radius:14px}.sw .lg,.opts .lg{width:74px;height:74px}}
+.credit{background:var(--gold);color:#33164d;border-radius:18px;padding:10px 16px}.credit b{display:block;font:400 25px/1.150 'Lilita One',Fredoka,sans-serif;overflow-wrap:anywhere}
