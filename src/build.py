@@ -1,5 +1,5 @@
 import os;os.chdir(os.path.dirname(os.path.abspath(__file__)))
-css,*js=[open(f).read() for f in('a.css','core.js','games.js','app.js')]
+css,*js=[open(f).read() for f in('a.css','core.js','games.js','ads.js','app.js')]
 i=lambda id,l,p,x='':f'<button class="ic" id="{id}" aria-label="{l}" {x}><svg viewBox="0 0 24 24">{p}</svg></button>'
 open('carnival-arcade.html','w').write(f'''<!DOCTYPE html>
 <html lang="en">
@@ -50,3 +50,14 @@ self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
   if(e.request.mode==="navigate")e.respondWith(fetch(e.request).catch(()=>caches.match("./")));
   else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
 ''')
+
+# ---- iPhone/iPad app version (Capacitor): same game, no service worker, room for the notch, ads on ----
+n=h.replace('<script>window.PHONE=1;if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.storage?.persist?.()</script>','<script>window.PHONE=1;window.NATIVE=1;document.documentElement.classList.add("native")</script>',1)
+assert n!=h
+n=n.replace('<meta name="viewport" content="width=device-width, initial-scale=1">','<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',1)
+n=n.replace('<style>\n','<style>\nhtml.native #bar{padding-top:max(8px,env(safe-area-inset-top,0px))}html.native body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}html.native input{-webkit-user-select:text;user-select:text}html.native #view{padding-bottom:env(safe-area-inset-bottom,0px)}\n',1)
+n=re.sub(r'<link rel="manifest"[^>]*>','',n)
+os.makedirs('../www/fonts',exist_ok=True)
+open('../www/index.html','w').write(n)
+for f in('icon-180.png','icon-192.png','icon-512.png'):shutil.copy('../'+f,'../www/'+f)
+for f in('fredoka-500.woff2','fredoka-600.woff2','lilita-one.woff2'):shutil.copy('../fonts/'+f,'../www/fonts/'+f)

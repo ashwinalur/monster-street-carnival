@@ -366,13 +366,60 @@ return{key(k,on){keys[k]=on},step(d){const kx=(keys.ArrowRight?1:0)-(keys.ArrowL
 draw(){c.fillStyle='#e5322d';c.fillRect(0,0,W,H);box(18,28,564,590,34,S.night?'#2b2466':'#5b6fb3');for(let i=0;i<5;i++)for(let j=0;j<5;j++)if((i+j)%2)box(30+i*108,40+j*113,108,113,8,'#ffffff12');for(const b of[...C].sort((a,b)=>a.y-b.y))bumper(b,1);if(!g.over)star(me.x,me.y-92-me.h*14+Math.sin(g.T*5)*4,15,'#ffe27a','#33164d',4)},down(x,y){go=[x,y]},move(x,y){go=[x,y]},up(){go=null},pay:()=>1+g.score/3}}};
 function bumper(b,s){c.save();c.translate(b.x,b.y);c.scale(s,s);oval(4,12,48,38,'#0003');c.save();c.rotate(b.a);box(-46,-34,92,68,32,'#33164d');box(-39,-27,78,54,25,b.col);box(16,-16,14,32,7,'#ffffff90');circ(37,-15,5,'#ffe27a');circ(37,15,5,'#ffe27a');c.restore();(b.me?mine:monster)(0,12,22*(.6+b.h*.4),b.m,{eyes:b.h>1?1:b.h<.8?3:2});c.restore()}
 
+/* ---------- ads: only in the iPhone/iPad app, never on the web page ----------
+   Set up for young children (COPPA and App Store 2.5.18):
+   - every request is tagged child-directed and under the age of consent, so Google sends no
+     advertising ID, shows no personalized or remarketing ads, and calls no third-party trackers;
+   - the highest ad content rating is G; the app never asks for tracking permission;
+   - a banner shows only on the midway, never over a game, the drawing board or a pop-up;
+   - a full-screen ad comes only between games, after 5 minutes of play, at most every 5 minutes;
+   - grown-ups can report an ad from the grown-ups corner.
+   Until real AdMob ad unit IDs are filled in below, Google's public test ads are used. */
+const AD={
+  testing:true, // set to false only with your own ad unit IDs below
+  banner:'',    // AdMob iOS banner ad unit ID, like ca-app-pub-0000000000000000/0000000000
+  inter:'',     // AdMob iOS interstitial ad unit ID
+  report:'',    // email address for "Report an ad", also used on the privacy page
+  privacy:'https://ashwinalur.github.io/monster-street-carnival/privacy.html',
+  every:300,    // seconds of play between full-screen ads, and before the first one
+};
+const TEST_ID={banner:'ca-app-pub-3940256099942544/2934735716',inter:'ca-app-pub-3940256099942544/4411468910'};
+const Ads=(()=>{
+  const cap=window.Capacitor,native=!!(window.NATIVE&&cap?.isNativePlatform?.());
+  let A=null,ready=false,bannerOn=false,interReady=false,lastAd=0,lastScreen='',showing=false;
+  const id=k=>AD.testing||!AD[k]?TEST_ID[k]:AD[k],opt=k=>({adId:id(k),isTesting:AD.testing,npa:true});
+  const pad=h=>{document.body.style.paddingBottom=h?h+'px':''};
+  async function init(){
+    if(!native)return;
+    try{A=cap.registerPlugin?cap.registerPlugin('AdMob'):cap.Plugins?.AdMob;if(!A)return;
+      await A.initialize({tagForChildDirectedTreatment:true,tagForUnderAgeOfConsent:true,maxAdContentRating:'General'});
+      A.addListener('bannerAdSizeChanged',s=>pad(bannerOn?s?.height:0));
+      A.addListener('interstitialAdShowed',()=>{showing=true;if(AC)AC.suspend();try{speechSynthesis.cancel()}catch(e){}});
+      A.addListener('interstitialAdDismissed',()=>{showing=false;interReady=false;if(AC&&!document.hidden)AC.resume().catch(()=>{});back();load()});
+      A.addListener('interstitialAdFailedToShow',()=>{showing=false;interReady=false;back();load()});
+      ready=true;load();screen(lastScreen||'midway')}catch(e){ready=false}}
+  function load(){if(!ready||interReady)return;A.prepareInterstitial(opt('inter')).then(()=>{interReady=true}).catch(()=>{})}
+  function banner(on){if(!ready||on===bannerOn)return;bannerOn=on;
+    if(on)A.showBanner({...opt('banner'),adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0}).catch(()=>{bannerOn=false});
+    else{A.hideBanner().catch(()=>{});pad(0)}}
+  /* called on every screen change */
+  function screen(sid){const was=lastScreen;lastScreen=sid;if(!ready)return;
+    const home=sid==='midway';
+    if(home&&G[was]&&!closing&&interReady&&!showing&&playSec>=AD.every&&playSec-lastAd>=AD.every){lastAd=playSec;showing=true;banner(false);A.showInterstitial().catch(()=>{showing=false;interReady=false;back();load()});return}
+    banner(home&&!closing&&over.hidden)}
+  const back=()=>{if(lastScreen==='midway'&&over.hidden)banner(!closing)};
+  /* pop-ups cover the midway, so the banner steps aside while one is open */
+  function cover(open){if(ready&&!showing&&lastScreen==='midway')banner(!open&&!closing)}
+  function report(){if(!AD.report)return;location.href='mailto:'+AD.report+'?subject='+encodeURIComponent('Monster Street Carnival: report an ad')+'&body='+encodeURIComponent('Please describe the ad (what it showed, and when you saw it):\n\n')}
+  return{native,init,screen,cover,report,get on(){return ready}}})();
+
 /* ---------- play screen engine ---------- */
 let cur=null,closing=false;
 const today=()=>new Date().toDateString();if(S.day!==today()){S.day=today();S.sec=0}
 let playSec=S.sec||0; // seconds played today, kept across reloads
 const view=$('#view'),over=$('#over');
-function pop(html,after){over.innerHTML=`<div class="pop" role="dialog" aria-modal="true">${html}</div>`;over.hidden=false;after?.();over.querySelector('button')?.focus({preventScroll:true})}
-const shut=()=>{over.hidden=true;over.innerHTML=''};
+function pop(html,after){over.innerHTML=`<div class="pop" role="dialog" aria-modal="true">${html}</div>`;over.hidden=false;Ads.cover(true);after?.();over.querySelector('button')?.focus({preventScroll:true})}
+const shut=()=>{over.hidden=true;over.innerHTML='';Ads.cover(false)};
 const go=id=>{shut();if(location.hash.slice(1)===id)show(id);else location.hash=id};
 const again=()=>`<div class="row"><button class="btn" data-again>Play again</button><button class="btn alt" data-go="midway">Midway</button></div>`;
 function broke(n){snd.miss();const q=`${n} ticket${n>1?'s':''}`;say(`You need ${q}. Let's win some!`);pop(`<h2>You need ${q}</h2><p>Every game is free and always pays tickets.</p><div class="row"><button class="btn" data-go="${pick(['whack-a-monster','duck-pond','spin-wheel','ring-toss'])}">Win some!</button><button class="btn alt" data-shut>Back</button></div>`)}
@@ -512,8 +559,10 @@ function grown(){pop(`<h2>Grown-ups corner</h2>
  <div class="set"><label for="calm">Calm mode (gentler rides)</label><select id="calm"><option value="">Off</option><option value="1" ${S.calm?'selected':''}>On</option></select></div>
  <div class="set"><label for="lim">Play time today</label><select id="lim">${[0,10,20,30,45].map(v=>`<option value="${v}" ${v===S.limit?'selected':''}>${v?v+' minutes':'No limit'}</option>`).join('')}</select></div>
  <details class="odds"><summary>Toy chances</summary><table><tr><th></th>${RAR.map(r=>`<th>${r}</th>`).join('')}</tr>${[['Capsule','capsule'],['Chest','chest'],['Small claw','claw0'],['Big claw','claw1'],['Mega claw','claw2']].map(([n,k])=>`<tr><td>${n}</td>${ODDS[k].map(v=>`<td>${v}%</td>`).join('')}</tr>`).join('')}</table><p>Repeats give a ticket back. After two repeats in a row, the next surprise is always new. There is nothing to buy with real money.</p></details>
- ${window.PHONE&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone?`<details class="odds" open><summary>Put it on the home screen</summary><p><b>iPhone or iPad:</b> open this page in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen or Install.</p><p>Do this before the kids start, because the home-screen copy may keep its own tickets and toys.</p></details>`:''}
+ ${Ads.native?`<details class="odds"><summary>About the ads</summary><p>Ads pay for the game. They are set up for children: rated G, never personalized, and with no tracking. A full-screen ad comes at most once every 5 minutes, and only between games.</p><div class="row">${AD.report?'<button class="btn alt" type="button" id="repad">Report an ad</button>':''}<button class="btn alt" type="button" id="priv">Privacy</button></div></details>`:''}
+ ${window.PHONE&&!window.NATIVE&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone?`<details class="odds" open><summary>Put it on the home screen</summary><p><b>iPhone or iPad:</b> open this page in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen or Install.</p><p>Do this before the kids start, because the home-screen copy may keep its own tickets and toys.</p></details>`:''}
  <div class="row" style="margin-top:12px"><button class="btn" data-shut>Done</button><button class="btn alt" id="wipeall">Start over</button></div>`,()=>{
+  if($('#repad'))$('#repad').onclick=()=>Ads.report();if($('#priv'))$('#priv').onclick=()=>window.open(AD.privacy,'_blank');
   $('#vol').onchange=e=>{S.vol=+e.target.value;vols();save();snd.hit()};$('#sfx').onchange=e=>{S.sfx=!!e.target.value;vols();save()};$('#calm').onchange=e=>{S.calm=!!e.target.value;save()};$('#lim').onchange=e=>{S.limit=+e.target.value;S.sec=playSec=0;save()};
   $('#wipeall').onclick=()=>pop('<h2>Erase everything?</h2><p>All tickets, toys, monsters, photos and the drawing will be gone.</p><div class="row"><button class="btn" data-shut>Keep it</button><button class="btn red" id="er">Erase</button></div>',()=>$('#er').onclick=()=>{Object.assign(S,{t:15,toys:{},own:{},photos:[],mons:[],mi:0,dry:0});try{localStorage.removeItem(KEY+'-art')}catch(e){}tickets(0);go('midway')})})}
 function curfew(){if(!S.limit||playSec<S.limit*60||closing)return false;closing=true;const f=()=>{stop();if(S.music)music(false);say('The carnival is closing for today. Great playing! See you next time!');pop('<div class="emo">🌙</div><h2>The carnival is closed</h2><p>Great playing! Your tickets and toys are safe.</p><div class="row"><button class="btn alt" id="more">Grown-up: open again</button></div>',()=>$('#more').onclick=()=>gate(()=>{closing=false;S.sec=playSec=0;save();shut();go('midway')}))};if(over.hidden)f();else setTimeout(f,3500);return true}
@@ -521,7 +570,7 @@ setInterval(()=>{if(!document.hidden&&!closing){if(S.day!==today()){S.day=today(
 
 /* ---------- navigation ---------- */
 function show(id){if(closing)return;V.key=null;if(!V[id]&&!G[id])id='midway';if(TOOL[id]&&!S.own[id]){const[n,p]=TOOL[id];if(!view.firstChild)V.midway();return buy(id,p,()=>show(id))}
-  const home=id==='midway';$('#home').hidden=home;$('#title').textContent=home?'Pick a booth!':(G[id]||SCREEN[id]).n;scrollTo(0,0);V[id]?V[id]():play(id);if(home)say('')}
+  const home=id==='midway';$('#home').hidden=home;$('#title').textContent=home?'Pick a booth!':(G[id]||SCREEN[id]).n;scrollTo(0,0);V[id]?V[id]():play(id);if(home)say('');Ads.screen(id)}
 addEventListener('hashchange',()=>show(location.hash.slice(1)||'midway'));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!over.hidden&&over.querySelector('[data-shut]'))return shut();if(over.hidden)V.key?.(e)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();const d=b.dataset;
@@ -536,7 +585,7 @@ function boot(d){if(d&&d.s){let ls=null;try{ls=localStorage.getItem(KEY)}catch(e
   $('#n').textContent=S.t;$('#voice').setAttribute('aria-pressed',S.voice);$('#music').setAttribute('aria-pressed',S.music);night();show(location.hash.slice(1)||'midway');
   if(over.hidden&&!closing){pop('<canvas id="hi" style="width:min(260px,100%)" aria-hidden="true"></canvas><h2>Ready to play?</h2><div class="row"><button class="btn red" id="start" style="font-size:28px;padding:18px 44px">Let’s go!</button></div>',()=>{mini($('#hi'),300,190,()=>{monster(62,184,38,COL[0],{eyes:1,wave:1});monster(240,184,38,COL[1],{eyes:3,wave:2});mine(150,186,62,COL[4],{wave:1})});
     $('#start').onclick=()=>{shut();snd.win();const id=location.hash.slice(1);say(G[id]?G[id].tip:'Welcome to the carnival! Pick a booth!')}})}
-  document.fonts?.ready.then(()=>{if(view.querySelector('#hero'))icons()})}
+  document.fonts?.ready.then(()=>{if(view.querySelector('#hero'))icons()});Ads.init()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:S}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>

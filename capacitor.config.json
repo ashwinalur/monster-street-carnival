@@ -1,0 +1,12 @@
+{
+  "appId": "com.ashwinalur.monsterstreetcarnival",
+  "appName": "Monster Street Carnival",
+  "webDir": "www",
+  "backgroundColor": "#58c7f3",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true,
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile"
+  }
+}
