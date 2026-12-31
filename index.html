@@ -122,8 +122,8 @@ button{font:600 17px/1.2 Fredoka,'Chalkboard SE',sans-serif;color:inherit;border
 <script>
 {
 "use strict";
-/* The credit on the welcome screen. This page is public: use a nickname, never a child's real name. */
-const CREDIT='a kid with big ideas';
+/* The credit on the welcome screen. This page is public. */
+const CREDIT='Dharay & Mannu';
 /* ---------- helpers, save data ---------- */
 const $=s=>document.querySelector(s), rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0],
   clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), TAU=Math.PI*2, W=600, H=640, KEY='monster-street-v1';
@@ -537,8 +537,8 @@ $('#night').onclick=()=>{S.night=!S.night;save();night();snd.boom();if(location.
 $('#grown').onclick=()=>gate(grown);
 function boot(d){if(d&&d.s){let ls=null;try{ls=localStorage.getItem(KEY)}catch(e){}if(!ls)Object.assign(S,d.s)}
   $('#n').textContent=S.t;$('#voice').setAttribute('aria-pressed',S.voice);$('#music').setAttribute('aria-pressed',S.music);night();show(location.hash.slice(1)||'midway');
-  if(over.hidden&&!closing){pop(`<canvas id="hi" style="width:min(260px,100%)" aria-hidden="true"></canvas><h2>Ready to play?</h2><p class="credit">Dreamed up by<b>${esc(CREDIT)}</b></p><div class="row"><button class="btn red" id="start" style="font-size:28px;padding:18px 44px">Let’s go!</button></div>`,()=>{mini($('#hi'),300,190,()=>{monster(62,184,38,COL[0],{eyes:1,wave:1});monster(240,184,38,COL[1],{eyes:3,wave:2});mine(150,186,62,COL[4],{wave:1})});
-    $('#start').onclick=()=>{shut();snd.win();const id=location.hash.slice(1);say(G[id]?G[id].tip:`Welcome to the carnival, dreamed up by ${CREDIT}! Pick a booth!`)}})}
+  if(over.hidden&&!closing){pop(`<canvas id="hi" style="width:min(260px,100%)" aria-hidden="true"></canvas><h2>Ready to play?</h2><p class="credit">Developed by<b>${esc(CREDIT)}</b></p><div class="row"><button class="btn red" id="start" style="font-size:28px;padding:18px 44px">Let’s go!</button></div>`,()=>{mini($('#hi'),300,190,()=>{monster(62,184,38,COL[0],{eyes:1,wave:1});monster(240,184,38,COL[1],{eyes:3,wave:2});mine(150,186,62,COL[4],{wave:1})});
+    $('#start').onclick=()=>{shut();snd.win();const id=location.hash.slice(1);say(G[id]?G[id].tip:`Welcome to the carnival, developed by ${CREDIT.replace('&','and')}! Pick a booth!`)}})}
   document.fonts?.ready.then(()=>{if(view.querySelector('#hero'))icons()})}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:S}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }

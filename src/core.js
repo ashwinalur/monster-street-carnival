@@ -1,6 +1,6 @@
 "use strict";
-/* The credit on the welcome screen. This page is public: use a nickname, never a child's real name. */
-const CREDIT='a kid with big ideas';
+/* The credit on the welcome screen. This page is public. */
+const CREDIT='Dharay & Mannu';
 /* ---------- helpers, save data ---------- */
 const $=s=>document.querySelector(s), rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0],
   clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), TAU=Math.PI*2, W=600, H=640, KEY='monster-street-v1';
