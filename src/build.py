@@ -7,7 +7,7 @@ open('carnival-arcade.html','w').write(f'''<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monster Street Carnival</title>
-<meta name="claude:search" content="A kids' carnival arcade game for ages 4 to 10. Tap illustrated booths to play ring toss, bop-a-monster, roll-a-ball, claw machine, a first-person roller coaster and more, win golden tickets, collect toys in a sticker-style book, eat food, design monsters, and unlock a calculator, drawing board and photo booth. Bright striped tents, friendly monsters, day and night modes.">
+<meta name="claude:search" content="A kids' carnival arcade game for ages 4 and up. Tap illustrated booths to play ring toss, bop-a-monster, roll-a-ball, claw machine, a first-person roller coaster and more, win golden tickets, collect toys in a sticker-style book, eat food, design monsters, and unlock a calculator, drawing board and photo booth. Bright striped tents, friendly monsters, day and night modes.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lilita+One&display=swap">
 <style>
 {css}</style>
@@ -38,7 +38,7 @@ h=open('carnival-arcade.html').read()
 faces=''.join(f"@font-face{{font-family:'{n}';font-weight:{w};font-display:swap;src:url(fonts/{f}) format('woff2')}}\n" for n,w,f in(('Fredoka',500,'fredoka-500.woff2'),('Fredoka',600,'fredoka-600.woff2'),('Lilita One',400,'lilita-one.woff2')))
 h,k=re.subn(r'<link rel="stylesheet"[^>]*>','<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Carnival"><meta name="theme-color" content="#e5322d">',h);assert k==1
 h=h.replace('<style>\n','<style>\n'+faces,1).replace('<script>\n','<script>window.PHONE=1;if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.storage?.persist?.()</script>\n<script>\n',1)
-h=re.sub(r'<meta name="claude:search"[^>]*>','<meta name="description" content="A free carnival arcade game for kids aged 4 to 10. No ads, no accounts, nothing to buy.">',h)
+h=re.sub(r'<meta name="claude:search"[^>]*>','<meta name="description" content="A free carnival arcade game for kids aged 4 and up. No ads, no accounts, nothing to buy.">',h)
 open('../index.html','w').write(h)
 open('../manifest.webmanifest','w').write('{"name":"Monster Street Carnival","short_name":"Carnival","start_url":"./","scope":"./","display":"standalone","background_color":"#58c7f3","theme_color":"#e5322d","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}')
 v=hashlib.sha1(h.encode()).hexdigest()[:8]

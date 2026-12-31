@@ -1,6 +1,6 @@
 # Monster Street Carnival
 
-A carnival arcade game for kids aged 4 to 10: mini-games, rides, a monster maker, a toy collection book, food stands, a photo booth and a drawing board.
+A carnival arcade game for kids aged 4 and up: mini-games, rides, a monster maker, a toy collection book, food stands, a photo booth and a drawing board.
 
 - No ads, no accounts, nothing to buy.
 - Tickets, toys, monsters and drawings are saved only on the device you play on.
